@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenNH</title>
+<meta name="description" content="Every New Hampshire town in 3D. Compare 2025 property tax rates, open a town, change its roads, sidewalks and buildings, and see what it does to the property tax.">
+<meta property="og:title" content="OpenNH: every New Hampshire town in 3D">
+<meta property="og:description" content="Open your town, change a road or a lot, and see what it does to the property tax.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111b22'/%3E%3Cpath d='M4 25l8-15 5 8 3-5 8 12z' fill='%2385cdb9'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="page.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-view="state" data-tab="map">
+<main id="state">
+  <section id="spick">
+    <h1>OpenNH</h1>
+    <p class="s">Every New Hampshire town in 3D. Pick yours, change a road or a lot, and see what it does to the property tax.</p>
+    <p class="s" id="ready"></p>
+    <label for="stown">Find a town</label><input type="text" id="stown" list="towns" autocomplete="off" placeholder="Type a town name"><datalist id="towns"></datalist>
+    <label for="smeas">Color the map by</label><select id="smeas"></select>
+    <div id="legend"></div>
+    <div id="cmp"></div>
+    <p class="s">Do not rank towns by rate alone. Towns update their property values in different years, so the same rate can mean a different bill.</p>
+    <p class="s">Source: NH Department of Revenue Administration, 2025 Municipal Tax Rates, complete as of January 23, 2026. Town lines: NH GRANIT.</p>
+    <details><summary>What is real and what is a guess</summary>
+      <p class="s">Roads, lot lines, building outlines, ground height and air photos come from public state, federal and OpenStreetMap records. Most building heights are measured from the air; the rest are guesses. Wall colors, windows and tree types are made up.</p>
+      <p class="s">Costs are rough planning figures, not bids. You can change them. Many starting figures come from Salem, NH, and are marked. Traffic is not modeled.</p>
+      <p class="s">Where towns share a school district, the school part is left out. Lot lines are for looking, not for legal use. Some small sheds and new buildings are missing.</p>
+      <p class="s">Lot data: NH Department of Revenue Administration and Axiomatic, Inc., through NH GRANIT. Nothing you type is saved or sent.</p>
+    </details>
+  </section>
+  <section id="smap"><svg id="nh" role="img" aria-label="Map of New Hampshire towns. Use the Find a town box to pick one by name."></svg></section>
+</main>
+<div id="town" hidden>
+  <canvas id="c" aria-label="3D map of the town"></canvas>
+  <header id="hud"><button id="home">All towns</button><div><small>OpenNH</small><b id="tn"></b></div><div id="hb"><small><span class="wide">Your changes, per $100,000 of value</span><span class="thin">Per $100,000</span></small><b id="hv">$0</b></div><div class="hbs"><button id="undo" disabled>Undo</button><button id="clear" disabled>Clear</button></div></header>
+  <aside class="panel" id="left"><div id="edit"></div></aside>
+  <aside class="panel" id="right"><div id="bill" aria-live="polite"></div></aside>
+  <nav id="tabs"><button data-t="map">Map</button><button data-t="edit">Change</button><button data-t="bill">Tax bill</button></nav>
+  <div id="tip" hidden></div>
+  <div id="osm">Map data: NH GRANIT, NHDOT, UNH, USDA, FEMA, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+</div>
+<div id="load" hidden><h2 id="lt"></h2><p id="lm"></p><progress id="lp" max="1" value="0"></progress></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
