@@ -8,7 +8,7 @@ Open it at **https://opennh.github.io**
 
 - Town lines, lots and road lines: NH GRANIT and the NH Department of Transportation. Lot data: NH Department of Revenue Administration and Axiomatic, Inc.
 - Tax rates and values: NH Department of Revenue Administration, 2025 Municipal Tax Rates.
-- Building outlines: FEMA USA Structures. Building heights: University of New Hampshire lidar height map.
+- Building outlines: FEMA USA Structures, © OpenStreetMap contributors, and Microsoft US Building Footprints. The combined building files (`buildings.json`) are offered under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Building heights: University of New Hampshire lidar height map.
 - Ground height: U.S. Geological Survey. Air photos: USDA.
 - Water, parks, paths, driveways, bridges and sidewalks: © OpenStreetMap contributors, Open Database License.
 
