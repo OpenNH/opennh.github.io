@@ -17,9 +17,10 @@ function paint() {
 const pick = q => { cmp = cmp.includes(q) ? cmp : [...cmp, q].slice(-3); paint(); };
 function go(q) { location.hash = q.s; }
 let busy = false;
-async function enter(slug) {
+async function enter(hash) {   // #dublin, or #dublin/120,-340 to open at a spot
+  const [slug, at] = hash.split('/'), xz = (at || '').split(',').map(Number), spot = xz.length === 2 && xz.every(v => Number.isFinite(v) && Math.abs(v) < 1e5) ? xz : null;
   const q = S.find(q => q.s === slug); if (!q || !can(q) || busy) return; busy = true; document.body.dataset.view = 'town'; $('town').hidden = false; $('load').hidden = false; $('lt').textContent = `Opening ${q.n}`; $('lm').textContent = 'Loading the town'; $('tn').textContent = q.n; document.title = q.n + ', OpenNH';
-  try { const T = await import('./town.js'); await T.start(slug, q.n, AT[slug], (t, v) => { $('lm').textContent = t; $('lp').value = v; }); $('load').hidden = true; } catch (e) { console.error(e); $('lm').textContent = 'The map could not load. Reload the page to try again.'; $('lp').hidden = true; }
+  try { const T = await import('./town.js'); await T.start(slug, q.n, AT[slug], (t, v) => { $('lm').textContent = t; $('lp').value = v; }, spot); $('load').hidden = true; } catch (e) { console.error(e); $('lm').textContent = 'The map could not load. Reload the page to try again.'; $('lp').hidden = true; }
 }
 addEventListener('hashchange', () => { const s = location.hash.slice(1); if (busy) location.reload(); else enter(s); });
 [S, R] = await Promise.all(['state.json', 'towns/index.json'].map(async u => (await fetch(u)).json())); AT = Array.isArray(R) ? {} : R; R = new Set(Array.isArray(R) ? R : Object.keys(R)); // on the web the towns live in several folders; the list says which

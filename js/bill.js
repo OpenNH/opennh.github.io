@@ -1,7 +1,6 @@
 // The tax bill for one town. Every town figure comes from T (towns/<slug>/tax.json). A missing figure stops the page; it never falls back to another town.
 import { secsOf, expand } from './edits.js'; import { metres } from './walks.js';
 export const MI = 1609.344;
-const SALEM = 'This starting number comes from Salem, not this town. Change it if you know better.';
 export const ASSUME = {
   years: { v: 20, n: 'Years to repay a bond', u: 'years', src: 'A common length for a town bond.', lo: 1, hi: 30 },
   rate: { v: 4, n: 'Bond interest rate', u: '%', src: 'New Hampshire Municipal Bond Bank sale, July 2026: 3.84% for 20 years.', lo: 0, hi: 9 },
@@ -18,21 +17,23 @@ export const ASSUME = {
   bike: { v: .0146, n: 'Painted bike lanes, per mile', u: '$M', src: 'VTrans cost report (2020). No widening.', lo: .002, hi: 2 },
   bikesep: { v: .3, n: 'Separated bike lanes, per mile', u: '$M', src: 'Somerville, MA bicycle plan (2023). No widening.', lo: .05, hi: 10 },
   slow: { v: 1000, n: 'New speed limit signs, per mile', u: '$', src: '$250 a sign (Portsmouth, NH, 2014), times our guess of four signs a mile.', ours: 1, lo: 0, hi: 50000 },
-  walk: { v: 2.07, n: 'Sidewalk, one side, per mile', u: '$M', src: SALEM + ' Its 2026 capital plan.', salem: 1, lo: .2, hi: 8 },
-  house: { v: 994000, n: 'Taxable value per new house', u: '$', src: SALEM + ' 2026 assessments of houses built since 2015.', salem: 1, lo: 0, hi: 5e6 },
-  duplex: { v: 411000, n: 'Taxable value per duplex or townhouse home', u: '$', src: SALEM + ' 2026 assessments.', salem: 1, lo: 0, hi: 3e6 },
-  apt: { v: 300000, n: 'Taxable value per apartment', u: '$', src: SALEM + ' 2026 assessments.', salem: 1, lo: 0, hi: 2e6 },
-  shop: { v: 271, n: 'Taxable value per sq ft of shops', u: '$', src: SALEM + ' 2026 assessment.', salem: 1, lo: 0, hi: 1000 },
-  office: { v: 230, n: 'Taxable value per sq ft of offices', u: '$', src: SALEM + ' 2026 assessment.', salem: 1, lo: 0, hi: 1000 },
-  ind: { v: 94, n: 'Taxable value per sq ft of industrial space', u: '$', src: SALEM + ' 2026 assessments.', salem: 1, lo: 0, hi: 800 },
-  svcUnit: { v: 1180, n: 'Town services per new home, per year', u: '$', src: SALEM + ' A 2023 study, in 2022 dollars.', salem: 1, lo: 0, hi: 10000 },
-  svcSf: { v: .96, n: 'Town services per sq ft of business space, per year', u: '$', src: SALEM + ' A 2023 study, in 2022 dollars.', salem: 1, lo: 0, hi: 5 },
+  walk: { v: 2.07, n: 'Sidewalk, one side, per mile', u: '$M', src: 'Not a figure for this town. One New Hampshire town\'s 2026 capital plan. Bids vary a lot, so ask your public works office.', ours: 1, lo: .2, hi: 8 },
+  house: { v: null, n: 'Taxable value per new house', u: '$', src: '', lo: 0, hi: 5e6 },
+  duplex: { v: null, n: 'Taxable value per duplex or townhouse home', u: '$', src: '', lo: 0, hi: 3e6 },
+  apt: { v: null, n: 'Taxable value per apartment', u: '$', src: '', lo: 0, hi: 2e6 },
+  shop: { v: null, n: 'Taxable value per sq ft of shops', u: '$', src: '', lo: 0, hi: 1000 },
+  office: { v: null, n: 'Taxable value per sq ft of offices', u: '$', src: '', lo: 0, hi: 1000 },
+  ind: { v: null, n: 'Taxable value per sq ft of industrial space', u: '$', src: '', lo: 0, hi: 800 },
+  svcUnit: { v: null, n: 'Town services per new home, per year', u: '$', src: '', lo: 0, hi: 30000 },
+  svcSf: { v: null, n: 'Town services per sq ft of business space, per year', u: '$', src: '', lo: 0, hi: 5 },
   kids: { v: .06, n: 'Students per new apartment', u: 'students', src: 'NH Housing, From Homes to Classrooms (2024).', lo: 0, hi: 1 },
   kids2: { v: .25, n: 'Students per new duplex or townhouse home', u: 'students', src: 'NH Housing, From Homes to Classrooms (2024).', lo: 0, hi: 2 },
   kids1: { v: .4, n: 'Students per new house', u: 'students', src: 'NH Housing, From Homes to Classrooms (2024).', lo: 0, hi: 2 },
-  pupil: { v: 21545, n: 'Cost per added student', u: '$', src: 'NH Department of Education: state average, 2023-24.', lo: 0, hi: 60000 }
+  pupil: { v: null, n: 'Cost per added student', u: '$', src: '', lo: 0, hi: 60000 }
 };
 const KID = { house: 'kids1', duplex: 'kids2', apt: 'kids' };
+// the town's own starting numbers (towns/<slug>/local.json). Every one must be there: a gap stops the page, it is never filled from another town
+export function localize(L) { for (const k in ASSUME) { const q = ASSUME[k], t = L.a[k]; if (t) Object.assign(q, { v: t.v, src: t.src, own: t.own, ours: t.ours }); if (!Number.isFinite(q.v)) throw new Error(`No starting ${k} figure for this town`); } }
 export const values = over => Object.fromEntries(Object.entries(ASSUME).map(([k, q]) => [k, Number.isFinite(over?.[k]) ? over[k] : q.v]));
 const need = (T, k) => { if (!Number.isFinite(T?.[k])) throw new Error(`No ${k} figure for this town`); return T[k]; };
 // what the town and the schools raise from local property tax in a year
