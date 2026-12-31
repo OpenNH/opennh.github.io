@@ -17,6 +17,12 @@ export function off(r, p, keep = [], pad = 0, stop = 1e9) {
   let n = 0; for (const [x, z] of edge(r, pad)) { if (!inside(p, x, z)) n++; for (const k of keep) if (inside(k, x, z)) n++; if (n > stop) return n; }
   for (let i = 0; i < p.length; i += 2) if (holds(r, p[i], p[i + 1], pad)) n++; for (const k of keep) for (let i = 0; i < k.length; i += 2) if (holds(r, k[i], k[i + 1], pad + 3)) n++; return n;
 }
+// a small building beside the ones that stay: the open spot nearest to `from` that is inside the lot lines and clear of them, or null when there is none
+export function nook(p, keep, a, b, an, from) {
+  const xs = p.filter((_, k) => k % 2 === 0), zs = p.filter((_, k) => k % 2), x0 = Math.min(...xs), z0 = Math.min(...zs), w = Math.max(...xs) - x0, h = Math.max(...zs) - z0, at = [from];
+  for (let i = 1; i < 30; i++) for (let j = 1; j < 30; j++) at.push([x0 + w * i / 30, z0 + h * j / 30]); at.sort((q, r) => Math.hypot(q[0] - from[0], q[1] - from[1]) - Math.hypot(r[0] - from[0], r[1] - from[1]));
+  for (const pad of [4, 1.5, .3]) for (const t of [0, Math.PI / 2]) for (const [x, z] of at) if (!off({ x, z, a, b, an: an + t }, p, keep, pad, 0)) return [x, z, t]; return null;
+}
 // e = a build edit, l = its lot, keep = outlines of buildings that stay -> { parts: [{x, z, an, a, b}], deck, out }. Very deep blocks of homes become rows with courts between them, or a block around a courtyard.
 export function place(e, l, keep = [], from = [l.x, l.z], tight = false) { // tight = one block, no rows, to leave land for a garage
   const min = least(e), use = useOf(e), rooms = use === 'apt' || use === 'hotel', S = Math.max(plate(e), min * min), shapes = [], as0 = Math.min(2.6, Math.max(1, l.l / l.w)), xs = l.p.filter((_, k) => k % 2 === 0), zs = l.p.filter((_, k) => k % 2), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
