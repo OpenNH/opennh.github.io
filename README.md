@@ -21,6 +21,8 @@ Open it at **https://opennh.github.io**
 - Traffic is not modeled.
 - Wall colors, windows and tree types are made up. Lot lines are for looking, not for legal use.
 - Where towns share a school district, the school part of the tax is left out.
-- Nothing you type is saved or sent.
+- Nothing you type on the page is saved or sent. The report button gives GitHub only the town and a spot on the map.
 
-The town files are in the `nh-1`, `nh-2` and following repositories.
+This repository holds the finished page. The source code, and how to help, are at [OpenNH/opennh](https://github.com/OpenNH/opennh). The town files are in the `nh-1`, `nh-2` and following repositories.
+
+The code is under the [GNU Affero General Public License, version 3](https://github.com/OpenNH/opennh/blob/main/LICENSE).
