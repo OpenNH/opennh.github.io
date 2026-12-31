@@ -31,4 +31,4 @@ TOP = new Set(['Manchester', 'Nashua', 'Concord', 'Portsmouth', 'Rochester', 'Ke
 for (const k in M) $('smeas').append(new Option(M[k][0], k)); $('smeas').onchange = () => { m = $('smeas').value; paint(); };
 for (const q of S) $('towns').append(new Option(q.n)); $('stown').oninput = () => { const v = $('stown').value.trim().toLowerCase(), q = S.find(q => q.n.toLowerCase() === v); if (q) { pick(q); $('stown').value = ''; } };
 $('home').onclick = () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); };
-cmp = [S.find(q => q.s === 'windham')]; paint(); if (location.hash) enter(location.hash.slice(1));
+paint(); if (location.hash) enter(location.hash.slice(1));
