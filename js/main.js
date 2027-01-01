@@ -16,13 +16,25 @@ function paint() {
 }
 const pick = q => { cmp = cmp.includes(q) ? cmp : [...cmp, q].slice(-3); paint(); };
 function go(q) { location.hash = q.s; }
-let busy = false;
+let busy = false; const route = s => s === 'map' || s.startsWith('map/') ? whole(s.slice(4)) : enter(s);
+// the whole state in 3D: #map, or #map/x,z,distance,turn,tilt to open at a spot. Opening a town from it reloads the page; Back returns to the same spot.
+const [WHOLE, MORE] = location.hostname === 'opennh.github.io' ? ['/nh-state/', '/nh-state-2/'] : ['nh/', 'nh/'];
+async function whole(at) {
+  if (busy) return; busy = true; document.body.dataset.view = 'town'; $('whole').hidden = false; document.title = 'The whole state, OpenNH'; $('load').hidden = false; $('lt').textContent = 'Opening New Hampshire'; $('lm').textContent = 'Loading the map'; $('lp').hidden = true;
+  const v = (at || '').split(',').map(Number), view = v.length === 5 && v.every(Number.isFinite) && v[2] > 50 && v[2] < 1e6 ? v : null, O = await (await fetch('origins.json')).json();
+  const card = (t, x, z) => { const C = $('wcard'); C.textContent = ''; C.hidden = !t; if (!t) return; const q = S.find(q => q.n === t.n), b = el('button', 'x', '\u00d7'); b.setAttribute('aria-label', 'Close'); b.onclick = () => { C.hidden = true; }; C.append(b, el('h2', '', t.n), el('p', 's', `${q.co} County${q.t ? `. Total 2025 tax rate ${rate(q.t.total)} per $1,000 of value.` : '.'}`));
+    if (can(q) && O[q.s]) { const a = el('a', 'btn go', `Open ${t.n} to make changes`); a.href = `#${q.s}/${Math.round(x + 285000 - O[q.s][0])},${Math.round(z - 4875000 + O[q.s][1])}`; C.append(a); } else if (q.s === 'salem') { const a = el('a', 'btn go', 'Open Salem Sandbox'); a.href = 'https://joesweeneynh.com/sandbox'; C.append(a); } else C.append(el('p', 's', `${t.n} is an unincorporated place. You can look, but it has no town map to change.`)); };
+  try { const W = await (await import('./whole.js')).start({ canvas: $('wc'), at: WHOLE, more: MORE, AT, TOP: new Set([...TOP].map(q => q.n)), labels: $('wn'), view, onPick: card, onMove: s => history.replaceState(null, '', '#map/' + s) }); window.__whole = W;
+    for (const n of [...W.towns.map(t => t.n), ...W.places]) $('wlist').append(new Option(n)); $('wfind').oninput = () => { if (W.find($('wfind').value)) { $('wfind').value = ''; $('wfind').blur(); } }; $('wplus').onclick = () => W.zoom(.5); $('wminus').onclick = () => W.zoom(2); $('wtilt').onclick = W.tilt; $('wall').onclick = W.whole; $('load').hidden = true;
+  } catch (e) { console.error(e); $('lm').textContent = 'The map could not load. Reload the page to try again.'; }
+}
+$('gowhole').onclick = () => { location.hash = 'map'; }; $('whome').onclick = () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); };
 async function enter(hash) {   // #dublin, or #dublin/120,-340 to open at a spot
   const [slug, at] = hash.split('/'), xz = (at || '').split(',').map(Number), spot = xz.length === 2 && xz.every(v => Number.isFinite(v) && Math.abs(v) < 1e5) ? xz : null;
   const q = S.find(q => q.s === slug); if (!q || !can(q) || busy) return; busy = true; document.body.dataset.view = 'town'; $('town').hidden = false; $('load').hidden = false; $('lt').textContent = `Opening ${q.n}`; $('lm').textContent = 'Loading the town'; $('tn').textContent = q.n; document.title = q.n + ', OpenNH';
   try { const T = await import('./town.js'); await T.start(slug, q.n, AT[slug], (t, v) => { $('lm').textContent = t; $('lp').value = v; }, spot); $('load').hidden = true; } catch (e) { console.error(e); $('lm').textContent = 'The map could not load. Reload the page to try again.'; $('lp').hidden = true; }
 }
-addEventListener('hashchange', () => { const s = location.hash.slice(1); if (busy) location.reload(); else enter(s); });
+addEventListener('hashchange', () => { const s = location.hash.slice(1); if (busy) location.reload(); else route(s); });
 [S, R] = await Promise.all(['state.json', 'towns/index.json'].map(async u => (await fetch(u)).json())); AT = Array.isArray(R) ? {} : R; R = new Set(Array.isArray(R) ? R : Object.keys(R)); // on the web the towns live in several folders; the list says which
 TOP = new Set(['Manchester', 'Nashua', 'Concord', 'Portsmouth', 'Rochester', 'Keene', 'Laconia', 'Lebanon', 'Berlin', 'Conway', 'Littleton', 'Pittsburg', 'Claremont', 'Plymouth', 'Salem'].map(n => S.find(q => q.n === n)));
 { const a = S.filter(can).length, b = S.filter(q => q.s && q.s !== 'salem').length; $('ready').hidden = a >= b; } $('ready').textContent = `${S.filter(can).length} of ${S.filter(q => q.s && q.s !== 'salem').length} towns are ready in 3D.`;
@@ -32,4 +44,4 @@ TOP = new Set(['Manchester', 'Nashua', 'Concord', 'Portsmouth', 'Rochester', 'Ke
 for (const k in M) $('smeas').append(new Option(M[k][0], k)); $('smeas').onchange = () => { m = $('smeas').value; paint(); };
 for (const q of S) $('towns').append(new Option(q.n)); $('stown').oninput = () => { const v = $('stown').value.trim().toLowerCase(), q = S.find(q => q.n.toLowerCase() === v); if (q) { pick(q); $('stown').value = ''; } };
 $('home').onclick = () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); };
-paint(); if (location.hash) enter(location.hash.slice(1));
+paint(); if (location.hash) route(location.hash.slice(1));

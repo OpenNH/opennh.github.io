@@ -20,6 +20,7 @@
     <h1>OpenNH</h1>
     <p class="s">Every New Hampshire town in 3D. Pick yours, change a road or a lot, and see what it does to the property tax.</p>
     <p class="s" id="ready"></p>
+    <button class="btn go" id="gowhole">Explore the whole state in 3D<small>Every town on one map</small></button>
     <label for="stown">Find a town</label><input type="text" id="stown" list="towns" autocomplete="off" placeholder="Type a town name"><datalist id="towns"></datalist>
     <label for="smeas">Color the map by</label><select id="smeas"></select>
     <div id="legend"></div>
@@ -44,6 +45,13 @@
   <nav id="tabs"><button data-t="map">Map</button><button data-t="edit">Change</button><button data-t="bill">Tax bill</button></nav>
   <div id="tip" hidden></div>
   <div id="osm">Map data: NH GRANIT, NHDOT, UNH, USDA, USGS, USFWS, FEMA, Microsoft, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://github.com/OpenNH/opennh" target="_blank" rel="noopener">Source code</a></div>
+</div>
+<div id="whole" hidden>
+  <canvas id="wc" tabindex="0" aria-label="3D map of New Hampshire. Use the Find a place box to go to a town by name."></canvas><div id="wn" aria-hidden="true"></div>
+  <header id="wh"><button id="whome">Home</button><b>New Hampshire</b><input type="text" id="wfind" list="wlist" autocomplete="off" placeholder="Find a town, lake or mountain" aria-label="Find a place"><datalist id="wlist"></datalist></header>
+  <div id="wz"><button id="wplus" aria-label="Zoom in">+</button><button id="wminus" aria-label="Zoom out">&minus;</button><button id="wtilt">Tilt</button><button id="wall"><span class="wide">Whole state</span><span class="thin">State</span></button></div>
+  <section id="wcard" aria-live="polite" hidden></section>
+  <div id="wosm">Map data: NH GRANIT, NHDOT, UNH, USDA, USGS, FEMA, Microsoft, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://github.com/OpenNH/opennh" target="_blank" rel="noopener">Source code</a></div>
 </div>
 <div id="load" hidden><h2 id="lt"></h2><p id="lm"></p><progress id="lp" max="1" value="0"></progress></div>
 <script type="module" src="js/main.js"></script>
